@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     metro_ajax_url: str = (
         "https://metropoliten.by/local/components/vosko/application/templates/.default/ajax/application.php"
     )
-    cors_origins: str = "http://localhost:5173,http://localhost:3000,http://localhost"
+    cors_origins: str = "http://localhost:3002,http://localhost:8090"
 
 
 settings = Settings()

@@ -17,7 +17,8 @@ cp .env.example .env
 docker compose up --build -d
 ```
 
-Приложение будет доступно на `http://localhost` (порт настраивается через `FRONTEND_PORT`).
+Приложение будет доступно на `http://localhost:3002` (порт настраивается через `FRONTEND_PORT`).
+Backend API: `http://localhost:8090` (порт настраивается через `BACKEND_PORT`).
 
 ## Локальная разработка
 
@@ -30,7 +31,7 @@ python -m venv .venv
 pip install -r requirements.txt
 
 set DATABASE_URL=postgresql://buscart:buscart@localhost:5432/buscart
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 8090
 ```
 
 ### Frontend
@@ -41,7 +42,7 @@ npm install
 npm run dev
 ```
 
-Фронтенд: `http://localhost:5173` (проксирует `/api` на backend).
+Фронтенд: `http://localhost:3002` (проксирует `/api` на backend `:8090`).
 
 ## API
 

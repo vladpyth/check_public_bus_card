@@ -1,10 +1,56 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { addCard, deleteCard, formatCardInput, getCards, refreshCard } from '../api'
 import { useAuth } from '../AuthContext'
+import ExpiryCalendar from '../components/ExpiryCalendar'
+import ThemeToggle from '../components/ThemeToggle'
+import { getExpiryStatus, parseExpiryDate, sortCardsByExpiry } from '../utils/cardExpiry'
 
 function formatDate(value) {
   if (!value) return '—'
   return new Date(value).toLocaleString('ru-RU')
+}
+
+function CardBlock({ card, onRefresh, onDelete, refreshing }) {
+  const expiryDate = parseExpiryDate(card.info?.details)
+  const expiryStatus = getExpiryStatus(expiryDate)
+
+  return (
+    <article className={`card-item ${expiryStatus?.level || ''}`}>
+      <div className="card-head">
+        <div>
+          <h3>{card.label || 'Проездной'}</h3>
+          <p className="masked">{card.masked_number}</p>
+        </div>
+        <div className="card-actions">
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => onRefresh(card.id)}
+            disabled={refreshing}
+          >
+            {refreshing ? 'Обновление...' : 'Обновить'}
+          </button>
+          <button type="button" className="danger" onClick={() => onDelete(card.id)}>
+            Удалить
+          </button>
+        </div>
+      </div>
+
+      {card.info ? (
+        <div className="card-info">
+          {expiryStatus && (
+            <p className={`expiry-banner ${expiryStatus.level}`}>{expiryStatus.message}</p>
+          )}
+          {card.info.as_of_text && <p className="as-of">{card.info.as_of_text}</p>}
+          {card.info.details && <p className="details">{card.info.details}</p>}
+          <ExpiryCalendar details={card.info.details} />
+          <p className="fetched">Обновлено: {formatDate(card.info.fetched_at)}</p>
+        </div>
+      ) : (
+        <p className="empty">Нет сохранённых данных</p>
+      )}
+    </article>
+  )
 }
 
 export default function Dashboard() {
@@ -16,6 +62,8 @@ export default function Dashboard() {
   const [error, setError] = useState('')
   const [adding, setAdding] = useState(false)
   const [refreshingId, setRefreshingId] = useState(null)
+
+  const sortedCards = useMemo(() => sortCardsByExpiry(cards), [cards])
 
   async function loadCards() {
     setLoading(true)
@@ -85,12 +133,36 @@ export default function Dashboard() {
           <h1>BusCart</h1>
           <p>{user?.email}</p>
         </div>
-        <button type="button" className="secondary" onClick={logout}>
-          Выйти
-        </button>
+        <div className="topbar-actions">
+          <ThemeToggle />
+          <button type="button" className="secondary" onClick={logout}>
+            Выйти
+          </button>
+        </div>
       </header>
 
       <main className="content">
+        <section className="panel">
+          <h2>Мои карты</h2>
+          {loading ? (
+            <p>Загрузка...</p>
+          ) : sortedCards.length === 0 ? (
+            <p className="empty">Пока нет привязанных карт</p>
+          ) : (
+            <div className="cards-grid">
+              {sortedCards.map((card) => (
+                <CardBlock
+                  key={card.id}
+                  card={card}
+                  onRefresh={handleRefresh}
+                  onDelete={handleDelete}
+                  refreshing={refreshingId === card.id}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+
         <section className="panel">
           <h2>Привязать проездной</h2>
           <p className="hint">Данные загружаются с официального сайта metropoliten.by</p>
@@ -120,50 +192,6 @@ export default function Dashboard() {
             </button>
           </form>
           {error && <p className="error">{error}</p>}
-        </section>
-
-        <section className="panel">
-          <h2>Мои карты</h2>
-          {loading ? (
-            <p>Загрузка...</p>
-          ) : cards.length === 0 ? (
-            <p className="empty">Пока нет привязанных карт</p>
-          ) : (
-            <div className="cards-grid">
-              {cards.map((card) => (
-                <article key={card.id} className="card-item">
-                  <div className="card-head">
-                    <div>
-                      <h3>{card.label || 'Проездной'}</h3>
-                      <p className="masked">{card.masked_number}</p>
-                    </div>
-                    <div className="card-actions">
-                      <button
-                        type="button"
-                        className="secondary"
-                        onClick={() => handleRefresh(card.id)}
-                        disabled={refreshingId === card.id}
-                      >
-                        {refreshingId === card.id ? 'Обновление...' : 'Обновить'}
-                      </button>
-                      <button type="button" className="danger" onClick={() => handleDelete(card.id)}>
-                        Удалить
-                      </button>
-                    </div>
-                  </div>
-                  {card.info ? (
-                    <div className="card-info">
-                      {card.info.as_of_text && <p className="as-of">{card.info.as_of_text}</p>}
-                      {card.info.details && <p className="details">{card.info.details}</p>}
-                      <p className="fetched">Обновлено: {formatDate(card.info.fetched_at)}</p>
-                    </div>
-                  ) : (
-                    <p className="empty">Нет сохранённых данных</p>
-                  )}
-                </article>
-              ))}
-            </div>
-          )}
         </section>
       </main>
     </div>

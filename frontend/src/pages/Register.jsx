@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { getMe, login, register } from '../api'
 import { useAuth } from '../AuthContext'
+import ThemeToggle from '../components/ThemeToggle'
 
 export default function Register() {
   const navigate = useNavigate()
@@ -36,6 +37,9 @@ export default function Register() {
 
   return (
     <div className="auth-page">
+      <div className="auth-toolbar">
+        <ThemeToggle />
+      </div>
       <div className="auth-card">
         <h1>Регистрация</h1>
         <p className="subtitle">Создайте аккаунт для привязки проездного</p>

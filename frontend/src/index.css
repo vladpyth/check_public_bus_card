@@ -1,8 +1,81 @@
+:root,
+[data-theme='light'] {
+  --bg: #eef2f7;
+  --bg-gradient-1: #dbeafe;
+  --bg-gradient-2: #f8fafc;
+  --bg-gradient-3: #e0e7ff;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --text: #1a1f2e;
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
+  --border: #e2e8f0;
+  --input-border: #cbd5e1;
+  --input-focus: #93c5fd;
+  --primary: #2563eb;
+  --primary-text: #ffffff;
+  --secondary-bg: #e2e8f0;
+  --secondary-text: #1e293b;
+  --danger-bg: #fee2e2;
+  --danger-text: #b91c1c;
+  --topbar-bg: #0f172a;
+  --topbar-text: #cbd5e1;
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  --link: #2563eb;
+  --calendar-valid: #dcfce7;
+  --calendar-valid-text: #166534;
+  --calendar-critical: #fecaca;
+  --calendar-critical-text: #991b1b;
+  --calendar-today-ring: #2563eb;
+  --banner-ok-bg: #ecfdf5;
+  --banner-ok-text: #047857;
+  --banner-critical-bg: #fef2f2;
+  --banner-critical-text: #b91c1c;
+  --banner-expired-bg: #f1f5f9;
+  --banner-expired-text: #475569;
+}
+
+[data-theme='dark'] {
+  --bg: #0b1220;
+  --bg-gradient-1: #111827;
+  --bg-gradient-2: #0f172a;
+  --bg-gradient-3: #1e293b;
+  --surface: #111827;
+  --surface-muted: #1f2937;
+  --text: #e5eefb;
+  --text-muted: #94a3b8;
+  --text-inverse: #f8fafc;
+  --border: #334155;
+  --input-border: #475569;
+  --input-focus: #60a5fa;
+  --primary: #3b82f6;
+  --primary-text: #ffffff;
+  --secondary-bg: #334155;
+  --secondary-text: #e2e8f0;
+  --danger-bg: #451a1a;
+  --danger-text: #fca5a5;
+  --topbar-bg: #020617;
+  --topbar-text: #cbd5e1;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --link: #60a5fa;
+  --calendar-valid: #14532d;
+  --calendar-valid-text: #bbf7d0;
+  --calendar-critical: #7f1d1d;
+  --calendar-critical-text: #fecaca;
+  --calendar-today-ring: #60a5fa;
+  --banner-ok-bg: #064e3b;
+  --banner-ok-text: #a7f3d0;
+  --banner-critical-bg: #7f1d1d;
+  --banner-critical-text: #fecaca;
+  --banner-expired-bg: #334155;
+  --banner-expired-text: #cbd5e1;
+}
+
 :root {
   font-family: 'Segoe UI', system-ui, sans-serif;
   line-height: 1.5;
-  color: #1a1f2e;
-  background: #eef2f7;
+  color: var(--text);
+  background: var(--bg);
 }
 
 * {
@@ -12,10 +85,13 @@
 body {
   margin: 0;
   min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 a {
-  color: #2563eb;
+  color: var(--link);
 }
 
 button,
@@ -34,14 +110,22 @@ input {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: linear-gradient(135deg, #dbeafe, #f8fafc 50%, #e0e7ff);
+  background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2) 50%, var(--bg-gradient-3));
+  position: relative;
+}
+
+.auth-toolbar {
+  position: absolute;
+  top: 20px;
+  right: 20px;
 }
 
 .auth-card,
 .panel {
-  background: #fff;
+  background: var(--surface);
   border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
 }
 
 .auth-card {
@@ -58,7 +142,7 @@ input {
 .hint,
 .empty,
 .fetched {
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 form {
@@ -76,21 +160,23 @@ label {
 input {
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--input-border);
   border-radius: 10px;
+  background: var(--surface-muted);
+  color: var(--text);
 }
 
 input:focus {
-  outline: 2px solid #93c5fd;
-  border-color: #60a5fa;
+  outline: 2px solid var(--input-focus);
+  border-color: var(--input-focus);
 }
 
 button {
   border: none;
   border-radius: 10px;
   padding: 12px 16px;
-  background: #2563eb;
-  color: #fff;
+  background: var(--primary);
+  color: var(--primary-text);
   cursor: pointer;
   font-weight: 600;
 }
@@ -101,17 +187,28 @@ button:disabled {
 }
 
 button.secondary {
-  background: #e2e8f0;
-  color: #1e293b;
+  background: var(--secondary-bg);
+  color: var(--secondary-text);
 }
 
 button.danger {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+.theme-toggle {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  background: var(--secondary-bg);
+  color: var(--secondary-text);
 }
 
 .error {
-  color: #b91c1c;
+  color: var(--danger-text);
   margin: 0;
 }
 
@@ -130,13 +227,19 @@ button.danger {
   align-items: center;
   gap: 16px;
   padding: 24px 32px;
-  background: #0f172a;
-  color: #fff;
+  background: var(--topbar-bg);
+  color: var(--text-inverse);
 }
 
 .topbar p {
   margin: 0;
-  color: #cbd5e1;
+  color: var(--topbar-text);
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
 }
 
 .content {
@@ -161,10 +264,18 @@ button.danger {
 }
 
 .card-item {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 20px;
-  background: #f8fafc;
+  background: var(--surface-muted);
+}
+
+.card-item.critical {
+  border-color: #f87171;
+}
+
+.card-item.expired {
+  opacity: 0.85;
 }
 
 .card-head {
@@ -181,7 +292,7 @@ button.danger {
 .masked {
   margin: 0;
   font-family: Consolas, monospace;
-  color: #475569;
+  color: var(--text-muted);
 }
 
 .card-actions {
@@ -193,7 +304,29 @@ button.danger {
 .card-info {
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--border);
+}
+
+.expiry-banner {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.expiry-banner.ok {
+  background: var(--banner-ok-bg);
+  color: var(--banner-ok-text);
+}
+
+.expiry-banner.critical {
+  background: var(--banner-critical-bg);
+  color: var(--banner-critical-text);
+}
+
+.expiry-banner.expired {
+  background: var(--banner-expired-bg);
+  color: var(--banner-expired-text);
 }
 
 .as-of {
@@ -202,8 +335,132 @@ button.danger {
 }
 
 .details {
-  margin: 0 0 8px;
+  margin: 0 0 12px;
   font-size: 1.05rem;
+}
+
+.expiry-calendar {
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.calendar-nav-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.calendar-title {
+  min-width: 140px;
+  text-align: center;
+}
+
+.calendar-range-hint {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.calendar-expiry {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.calendar-weekdays span {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.calendar-cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.calendar-cell.valid {
+  background: var(--calendar-valid);
+  color: var(--calendar-valid-text);
+  font-weight: 600;
+}
+
+.calendar-cell.critical {
+  background: var(--calendar-critical);
+  color: var(--calendar-critical-text);
+  font-weight: 700;
+}
+
+.calendar-cell.today {
+  box-shadow: inset 0 0 0 2px var(--calendar-today-ring);
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.legend-dot.today {
+  box-shadow: inset 0 0 0 2px var(--calendar-today-ring);
+  background: transparent;
+}
+
+.legend-dot.valid {
+  background: var(--calendar-valid);
+}
+
+.legend-dot.critical {
+  background: var(--calendar-critical);
 }
 
 @media (max-width: 640px) {
@@ -213,5 +470,10 @@ button.danger {
 
   .topbar {
     padding: 16px;
+  }
+
+  .calendar-header {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
